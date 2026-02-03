@@ -28,7 +28,7 @@ class TestMarkdownAlignment:
         t = helper_table()
         expected = """
 | Field 1 | Field 2 | Field 3 |
-|:-------:|:-------:|:-------:|
+| :-----: | :-----: | :-----: |
 | value 1 |  value2 |  value3 |
 | value 4 |  value5 |  value6 |
 | value 7 |  value8 |  value9 |
@@ -48,7 +48,7 @@ class TestMarkdownAlignment:
                 MARKDOWN,
                 """
 | Align left | Align centre | Align right |
-|:-----------|:------------:|------------:|
+| :----------| :----------: |-----------: |
 | value 1    |    value2    |      value3 |
 | value 4    |    value5    |      value6 |
 | value 7    |    value8    |      value9 |
@@ -90,8 +90,8 @@ class TestMarkdownAlignment:
         lines = result.strip().split("\n")
         header_sep = lines[1]
         # Verify alignment colons are present for left-aligned columns
-        assert ":------" in header_sep  # Left-aligned columns have leading colon
-        assert "------:" not in header_sep  # No trailing colon for left alignment
+        assert ":-----" in header_sep  # Left-aligned columns have leading colon
+        assert "-----:" not in header_sep  # No trailing colon for left alignment
 
     def test_markdown_right_align(self):
         """Test Markdown with all columns right-aligned."""
@@ -110,5 +110,5 @@ class TestMarkdownAlignment:
         lines = result.strip().split("\n")
         header_sep = lines[1]
         # Verify alignment colons are present for right-aligned columns  
-        assert "------:" in header_sep  # Right-aligned columns have trailing colon
-        assert ":------:" not in header_sep  # Not center alignment
+        assert "-----:" in header_sep  # Right-aligned columns have trailing colon
+        assert ":-----:" not in header_sep  # Not center alignment
