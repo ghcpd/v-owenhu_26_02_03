@@ -1,0 +1,36 @@
+Metadata-Version: 2.4
+Name: prettytable
+Version: 2.4.0
+Summary: A simple Python library for displaying data in ASCII table format
+Author-email: Luke Maurits <luke@maurits.id.au>
+License: BSD-3-Clause
+Requires-Python: >=3.7
+Description-Content-Type: text/markdown
+Requires-Dist: wcwidth
+Provides-Extra: tests
+Requires-Dist: pytest; extra == "tests"
+
+# Markdown Column Alignment Feature Case - Baseline
+
+This is the baseline (before improvement) version for testing the Markdown column alignment feature.
+
+## Expected Behavior
+
+Tests in this directory should **FAIL** because the baseline implementation does not include the Markdown alignment feature.
+
+## How to Run Tests
+
+```bash
+# Install dependencies
+pip install -e .
+pip install pytest wcwidth
+
+# Run tests (expected to FAIL)
+pytest tests/test_markdown_align.py -v
+```
+
+## Purpose
+
+This baseline is used to verify that:
+1. The tests correctly identify the missing feature
+2. The feature improvement is necessary and measurable
