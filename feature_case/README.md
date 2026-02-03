@@ -1,6 +1,6 @@
 # Markdown Column Alignment Feature Case - Baseline
 
-This is the baseline (before improvement) version for testing the Markdown column alignment feature.
+This version includes the Markdown column alignment feature so rendered Markdown respects column alignment.
 
 ## Expected Behavior
 
