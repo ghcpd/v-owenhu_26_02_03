@@ -1208,7 +1208,7 @@ class PrettyTable:
     def _set_markdown_style(self):
         self.header = True
         self.border = True
-        self._hrules = None
+        self._hrules = HEADER
         self.padding_width = 1
         self.left_padding_width = 1
         self.right_padding_width = 1
@@ -1655,7 +1655,24 @@ class PrettyTable:
         for field, width in zip(self._field_names, self._widths):
             if options["fields"] and field not in options["fields"]:
                 continue
-            bits.append((width + lpad + rpad) * options["horizontal_char"])
+            # Special handling for MARKDOWN style alignment
+            if where == "":
+                align = self._align.get(field, "c")
+                if align == "l":
+                    dashes = width
+                elif align == "r":
+                    dashes = width
+                else:
+                    dashes = width - 2
+                if align == "l":
+                    hrule_part = ":" + "-" * dashes
+                elif align == "r":
+                    hrule_part = "-" * dashes + ":"
+                else:
+                    hrule_part = ":" + "-" * dashes + ":"
+                bits.append(hrule_part)
+            else:
+                bits.append((width + lpad + rpad) * options["horizontal_char"])
             if options["vrules"] == ALL:
                 bits.append(options[where + "junction_char"])
             else:
