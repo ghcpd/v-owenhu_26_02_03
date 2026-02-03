@@ -1214,6 +1214,7 @@ class PrettyTable:
         self.right_padding_width = 1
         self.vertical_char = "|"
         self.junction_char = "|"
+        self.markdown = True
 
     def _set_default_style(self):
 
@@ -1643,6 +1644,11 @@ class PrettyTable:
 
         if not options["border"]:
             return ""
+        
+        # Use markdown-specific hrule formatting if markdown style is enabled
+        if "markdown" in self.__dict__ and self.markdown is True:
+            return self._stringify_hrule_markdown(options, where)
+        
         lpad, rpad = self._get_padding_widths(options)
         if options["vrules"] in (ALL, FRAME):
             bits = [options[where + "left_junction_char"]]
@@ -1656,6 +1662,57 @@ class PrettyTable:
             if options["fields"] and field not in options["fields"]:
                 continue
             bits.append((width + lpad + rpad) * options["horizontal_char"])
+            if options["vrules"] == ALL:
+                bits.append(options[where + "junction_char"])
+            else:
+                bits.append(options["horizontal_char"])
+        if options["vrules"] in (ALL, FRAME):
+            bits.pop()
+            bits.append(options[where + "right_junction_char"])
+        return "".join(bits)
+
+    def _stringify_hrule_markdown(self, options, where=""):
+        """Generate a Markdown table separator row with alignment indicators.
+        
+        For Markdown tables, the separator row can include colons to indicate alignment:
+        - :--- for left alignment
+        - :---: for center alignment
+        - ---: for right alignment
+        """
+        if not options["border"]:
+            return ""
+        lpad, rpad = self._get_padding_widths(options)
+        if options["vrules"] in (ALL, FRAME):
+            bits = [options[where + "left_junction_char"]]
+        else:
+            bits = [options["horizontal_char"]]
+        # For tables with no data or fieldnames
+        if not self._field_names:
+            bits.append(options[where + "right_junction_char"])
+            return "".join(bits)
+        for field, width in zip(self._field_names, self._widths):
+            if options["fields"] and field not in options["fields"]:
+                continue
+            
+            # Get the alignment for this field
+            align = self._align[field]
+            
+            # Build the separator with alignment indicators
+            # Total width = width + lpad + rpad
+            total_width = width + lpad + rpad
+            
+            # Create the separator line with appropriate colons
+            if align == "c":
+                # Center alignment: :---:
+                sep = ":" + "-" * (total_width - 2) + ":"
+            elif align == "r":
+                # Right alignment: ---:
+                sep = "-" * (total_width - 1) + ":"
+            else:  # "l" or default
+                # Left alignment: :---
+                sep = ":" + "-" * (total_width - 1)
+            
+            bits.append(sep)
             if options["vrules"] == ALL:
                 bits.append(options[where + "junction_char"])
             else:
