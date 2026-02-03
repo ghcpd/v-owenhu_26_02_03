@@ -1644,6 +1644,44 @@ class PrettyTable:
         if not options["border"]:
             return ""
         lpad, rpad = self._get_padding_widths(options)
+
+        # Special-case: Markdown style header separator with alignment markers.
+        # When using MARKDOWN style (_set_markdown_style sets hrules to None and
+        # uses '|' as vertical/junction chars and '-' as horizontal_char),
+        # the header separator should include colons to indicate column
+        # alignment in rendered Markdown (e.g. |:---:|, |:---|, |---:|).
+        if (
+            where == ""
+            and options.get("hrules") is None
+            and options.get("junction_char") == "|"
+            and options.get("vertical_char") == "|"
+            and options.get("horizontal_char") == "-"
+        ):
+            parts = [options.get("vertical_char")]
+            for field, width in zip(self._field_names, self._widths):
+                if options["fields"] and field not in options["fields"]:
+                    continue
+                total = width + lpad + rpad
+                align = self._align.get(field, "c")
+                if align == "c":
+                    if total >= 2:
+                        part = ":" + (options["horizontal_char"] * (total - 2)) + ":"
+                    else:
+                        part = ":" * total
+                elif align == "l":
+                    if total >= 1:
+                        part = ":" + (options["horizontal_char"] * (total - 1))
+                    else:
+                        part = ":"
+                else:  # 'r'
+                    if total >= 1:
+                        part = (options["horizontal_char"] * (total - 1)) + ":"
+                    else:
+                        part = ":"
+                parts.append(part)
+                parts.append(options.get("vertical_char"))
+            return "".join(parts)
+
         if options["vrules"] in (ALL, FRAME):
             bits = [options[where + "left_junction_char"]]
         else:
