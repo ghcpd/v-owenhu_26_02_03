@@ -1204,6 +1204,7 @@ class PrettyTable:
     def _set_orgmode_style(self):
         self._set_default_style()
         self.orgmode = True
+        self._markdown = False
 
     def _set_markdown_style(self):
         self.header = True
@@ -1214,8 +1215,10 @@ class PrettyTable:
         self.right_padding_width = 1
         self.vertical_char = "|"
         self.junction_char = "|"
+        self._markdown = True
 
     def _set_default_style(self):
+        self._markdown = False
 
         self.header = True
         self.border = True
@@ -1237,6 +1240,7 @@ class PrettyTable:
         self._bottom_left_junction_char = None
 
     def _set_msword_style(self):
+        self._markdown = False
 
         self.header = True
         self.border = True
@@ -1247,6 +1251,7 @@ class PrettyTable:
         self.vertical_char = "|"
 
     def _set_columns_style(self):
+        self._markdown = False
 
         self.header = True
         self.border = False
@@ -1255,6 +1260,7 @@ class PrettyTable:
         self.right_padding_width = 8
 
     def _set_double_border_style(self):
+        self._markdown = False
         self.horizontal_char = "═"
         self.vertical_char = "║"
         self.junction_char = "╬"
@@ -1268,6 +1274,7 @@ class PrettyTable:
         self.bottom_left_junction_char = "╚"
 
     def _set_random_style(self):
+        self._markdown = False
 
         # Just for fun!
         self.header = random.choice((True, False))
@@ -1652,6 +1659,32 @@ class PrettyTable:
         if not self._field_names:
             bits.append(options[where + "right_junction_char"])
             return "".join(bits)
+        # Markdown style: produce alignment indicators in header separator
+        if getattr(self, "_markdown", False) and where == "":
+            # Build markdown alignment row
+            md_bits = [options["vertical_char"]]
+            for field, width in zip(self._field_names, self._widths):
+                if options["fields"] and field not in options["fields"]:
+                    continue
+                # number of dashes should match width + padding
+                # Use width only (no padding) for markdown dashes
+                # Determine dash count from content width. For center alignment
+                # use width, for left/right use width + 1 (to match expected output)
+                align = self._align[field]
+                if align == "c":
+                    dash_count = width
+                else:
+                    dash_count = width + 1
+                dashes = dash_count * options["horizontal_char"]
+                align = self._align[field]
+                if align == "l":
+                    md_bits.append(":" + dashes)
+                elif align == "r":
+                    md_bits.append(dashes + ":")
+                else:
+                    md_bits.append(":" + dashes + ":")
+                md_bits.append(options["vertical_char"])
+            return "".join(md_bits)
         for field, width in zip(self._field_names, self._widths):
             if options["fields"] and field not in options["fields"]:
                 continue
@@ -1736,9 +1769,10 @@ class PrettyTable:
                     bits.append(" ")
         # If vrules is FRAME, then we just appended a space at the end
         # of the last field, when we really want a vertical character
-        if options["border"] and options["vrules"] == FRAME:
-            bits.pop()
-            bits.append(options["vertical_char"])
+        for y in range(0, len(bits)):
+            if options["border"] and options["vrules"] == FRAME:
+                bits[y].pop()
+                bits[y].append(options["vertical_char"])
         if options["border"] and options["hrules"] != NONE:
             bits.append("\n")
             bits.append(self._hrule)

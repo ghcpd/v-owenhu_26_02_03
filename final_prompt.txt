@@ -1,0 +1,91 @@
+# Task: Improve Markdown Table Alignment for Rendered Output
+
+## Problem / Background
+
+PrettyTable is a Python library for generating ASCII tables. When using the MARKDOWN style (`set_style(MARKDOWN)`), the generated table uses standard Markdown table syntax.
+
+**Current Issue:**
+The raw ASCII Markdown output has visually aligned columns, but when the output is **rendered** (e.g., on GitHub, GitLab, or in a Markdown viewer), the columns are **not** aligned. This is because standard Markdown table syntax requires special characters in the header separator row to indicate column alignment.
+
+**Example of current behavior:**
+
+When setting different column alignments:
+```python
+from prettytable import MARKDOWN, PrettyTable
+t = PrettyTable()
+t.set_style(MARKDOWN)
+t.field_names = ["City name", "Area", "Population"]
+t.align["City name"] = "l"  # left
+t.align["Area"] = "c"       # center  
+t.align["Population"] = "r" # right
+t.add_row(["Adelaide", 1295, 1158259])
+print(t)
+```
+
+Current output:
+```
+| City name | Area | Population |
+|-----------|------|------------|
+| Adelaide  | 1295 |    1158259 |
+```
+
+The header separator row (`|---|---|---|`) does not indicate alignment, so rendered Markdown displays all columns as default (usually left-aligned).
+
+**Expected behavior:**
+The output should include alignment indicators so rendered Markdown respects column alignment.
+
+## Repository Structure (Given)
+
+```
+feature_case/
+├── src/
+│   └── prettytable/
+│       ├── __init__.py
+│       └── prettytable.py    # Main library source
+├── tests/
+│   └── test_markdown_align.py  # Test file for alignment feature
+└── pyproject.toml
+```
+
+## Scope & Constraints
+
+**Allowed:**
+- Modify source code in `src/prettytable/prettytable.py` to implement the alignment feature
+- The solution should work automatically when using `set_style(MARKDOWN)`
+
+**Not Allowed:**
+- Changing unrelated functionality
+- Introducing unrelated optimizations or refactoring
+- Modifying the public API in a breaking way
+
+## Tasks
+
+1. Implement the feature so that Markdown table output includes alignment indicators in the header separator row
+2. Ensure the feature respects each column's individual alignment setting (`l`, `c`, `r`)
+3. Run the tests until all pass:
+   ```bash
+   pip install -e .
+   pip install pytest
+   pytest tests/test_markdown_align.py -v
+   ```
+
+## Testing Requirements
+
+The provided test file `tests/test_markdown_align.py` contains tests that:
+- Fail on the current baseline implementation
+- Pass when the feature is correctly implemented
+
+Key test cases verify:
+- Default center alignment with MARKDOWN style
+- Mixed left, center, and right column alignments
+- Proper placement of alignment indicators
+
+## Environment & Deliverables
+
+- **Environment:** Windows 10+ / Python 3.10+
+- **Deliverables:**
+  - Modified source file(s)
+  - All tests passing
+  - Brief explanation of changes in README.md
+
+**Note:** Directly modify the files and run tests. Do not output diffs or patches.
